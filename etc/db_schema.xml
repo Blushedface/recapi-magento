@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <!-- The salable state last sent to recapi per product: the stock cron
+         sends a product only when the salable index moved from it. No
+         foreign key: a deleted product's row is never read (the cron joins
+         the products), and Adobe Commerce keys products by row_id. -->
+    <table name="recapi_stock_state" resource="default" engine="innodb" comment="recapi: salable state last sent">
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false" identity="false" comment="Product ID"/>
+        <column xsi:type="smallint" name="salable" unsigned="true" nullable="false" default="0" comment="Salable when last sent"/>
+        <!-- The index's state at which Magento's own check still agreed
+             with "salable" (an order's reservation the index hasn't counted
+             yet): the cron passes the product by until the index moves
+             again, so such products never fill its window. -->
+        <column xsi:type="smallint" name="held" unsigned="true" nullable="true" comment="Index state that did not move the product"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="product_id"/>
+        </constraint>
+    </table>
+    <!-- A guest order's device id, the library's own form only, kept for
+         an erasure of the customer (Erasures): the order's events went
+         under it, and only the cookie knew it. -->
+    <table name="sales_order" resource="sales">
+        <column xsi:type="varchar" name="recapi_device" nullable="true" length="36" comment="recapi: device id the order was sent under"/>
+        <!-- When its purchases went (UTC): a refund names them by it (Refunds). -->
+        <column xsi:type="datetime" name="recapi_sent_at" nullable="true" comment="recapi: when its purchases were sent"/>
+    </table>
+</schema>
