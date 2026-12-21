@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <!-- The storefront's wishlist controller fires it once per add, for a
+         signed-in customer only. -->
+    <event name="wishlist_add_product">
+        <observer name="recapi_wishlist_added" instance="Recapi\Recommendations\Observer\WishlistAdded"/>
+    </event>
+</config>
