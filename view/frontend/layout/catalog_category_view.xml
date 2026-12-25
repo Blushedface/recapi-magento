@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- A row picked from the category, below the listing and its pager
+             (Luma's and Hyvä's category.products): printed only when the
+             store turned it on (the configuration's Rows group) and the
+             category has more products than one page shows. A theme that
+             moves it (<move element="recapi.category" …/>) keeps it below the
+             listing: above it, the row prints nothing, as the listing pages its
+             products only as it renders. -->
+        <referenceContainer name="content">
+            <block class="Recapi\Recommendations\Block\Recommendations" name="recapi.category" template="Recapi_Recommendations::recommendations.phtml" after="category.products">
+                <arguments>
+                    <argument name="list" xsi:type="string">category</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>
