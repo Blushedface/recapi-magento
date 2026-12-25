@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!-- A page where the shopper types card details (Model/Config::PAYMENT_STEPS
+     says why): the storefront's script stays off it. -->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="recapi.script" remove="true"/>
+    </body>
+</page>
