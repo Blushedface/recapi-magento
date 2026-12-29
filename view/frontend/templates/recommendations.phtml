@@ -1,0 +1,57 @@
+<?php
+/**
+ * @var \Recapi\Recommendations\Block\Recommendations $block
+ * @var \Magento\Framework\Escaper $escaper
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
+ */
+$row = $block->getRow();
+if ($row === null) {
+    return;
+}
+// A product row in the theme's colours and fonts. :where() weighs nothing,
+// so any rule of the theme's restyles the cards. Both rows print it, so
+// either styles alone where a theme removed the other.
+$css = ':where(#recapi-recommendations,#recapi-bought-together){display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp((100% - 3rem)/4,(600px + 3rem - 100%)*999,(100% - 1rem)/2),1fr));gap:1rem;align-items:start;align-content:start}'
+    . ':where(#recapi-recommendations a,#recapi-bought-together a){display:flex;flex-direction:column;gap:.25rem;color:inherit;text-decoration:none}'
+    . ':where(#recapi-recommendations img,#recapi-bought-together img){display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}'
+    // A product without a picture keeps the square (cards.js, nopicStyle).
+    . ':where(#recapi-recommendations .recapi-nopic,#recapi-bought-together .recapi-nopic){display:block;aspect-ratio:1;background:#7f7f7f1f}'
+    // A photo far from square drawn whole, once the script marks it (cards.js, wholeStyle).
+    . ':where(#recapi-recommendations img.recapi-whole,#recapi-bought-together img.recapi-whole){object-fit:contain}'
+    // A sale's old price, struck through on the price's line, and the word
+    // read before it, seen by screen readers only (cards.js, wasStyle).
+    . ':where(#recapi-recommendations .recapi-was,#recapi-bought-together .recapi-was){font-weight:400}'
+    . ':where(#recapi-recommendations .recapi-unseen,#recapi-bought-together .recapi-unseen){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}'
+    // The cards' list lays them out as the slot does, and a theme's rules for
+    // every list don't move it (the served script's cards.js has the same).
+    . ':where(#recapi-recommendations>ul,#recapi-bought-together>ul){grid-column:1/-1;flex:1 1 100%;justify-self:stretch;min-width:0;display:inherit;grid:inherit;flex-flow:inherit;gap:inherit;place-content:inherit;place-items:inherit}'
+    . ':where(#recapi-recommendations,#recapi-bought-together)>ul[role][role][role],:where(#recapi-recommendations,#recapi-bought-together)>ul[role][role][role]>li{list-style:none;margin:0;padding:0}'
+    // Not :where(): a hidden row must beat the theme's .block rule.
+    . '.recapi-recommendations[hidden]{display:none}'
+    // A row with no store product holds its place in the printed page, before
+    // it first shows: blank cards in its grid at the page's width, under its
+    // title, as the served script holds it (cards.js blanks, blankStyle). A
+    // row on the first screen then doesn't push the page down as the script
+    // starts, which ends the hold. It closes after 4 s, title and all, so a
+    // page whose script never comes closes up by itself.
+    . '@keyframes recapi-gone{to{height:0;overflow:hidden;visibility:hidden;margin:0;padding:0}}'
+    . '.recapi-recommendations.recapi-holding{animation:recapi-gone 0s 4s forwards}'
+    . ':where(#recapi-recommendations,#recapi-bought-together) :where(.recapi-blank>li>span){display:flex;flex-direction:column;gap:.25rem}'
+    . ':where(#recapi-recommendations,#recapi-bought-together) :where(.recapi-blank i){display:block;aspect-ratio:1;background:#7f7f7f1f}'
+    . ':where(#recapi-recommendations,#recapi-bought-together) :where(.recapi-blank b){font-weight:inherit;background:linear-gradient(#7f7f7f1f,#7f7f7f1f) 0 .25em/80% .75em no-repeat}'
+    . ':where(#recapi-recommendations,#recapi-bought-together) :where(.recapi-blank b:first-of-type){min-height:2lh}'
+    . ':where(#recapi-recommendations,#recapi-bought-together) :where(.recapi-blank b+b){background-size:40% .75em}'
+    // Beside the picture three cards fit across, and the fourth alone under
+    // them: two, or four where each has 150px. The "div" outweighs the columns
+    // above, nothing of a theme's. Hyvä resets margins: the row would touch
+    // the buttons above it.
+    . ($row['leads'] ? 'div:where(#recapi-recommendations){grid-template-columns:repeat(auto-fill,minmax(clamp(20.1%,(648px - 100%)*999,34%),1fr))}:where(.recapi-recommendations){margin-top:1rem}:where(.recapi-recommendations .block-title){margin-bottom:.5rem}' : '');
+// A screen reader names the row, and its list of products, by its title.
+$title = $escaper->escapeHtml($row['slot']) . '-title';
+$holding = $row['fallback'] === [];
+?>
+<div class="block recapi-recommendations<?= $holding ? ' recapi-holding' : '' ?>"<?= $row['hidden'] ? ' hidden' : '' ?> role="region" aria-labelledby="<?= $title ?>">
+    <div class="block-title title" id="<?= $title ?>"><strong role="heading" aria-level="2"><?= $escaper->escapeHtml($row['heading']) ?></strong></div>
+    <div id="<?= $escaper->escapeHtml($row['slot']) ?>" class="block-content"><?php if ($row['fallback'] !== []): ?><ul role="list" aria-labelledby="<?= $title ?>"><?php foreach ($row['fallback'] as $card): ?><li><a href="<?= $escaper->escapeUrl($card['url']) ?>"><?php if (trim((string) $card['picture']) !== ''): ?><img src="<?= $escaper->escapeUrl($card['picture']) ?>" alt="" loading="lazy"><?php endif ?><span><?= $escaper->escapeHtml($card['name']) ?></span><span class="recapi-price"><?php if (($card['list_price'] ?? '') !== ''): ?><s class="recapi-was"><span class="recapi-unseen"><?= $escaper->escapeHtml($row['was']) ?> </span><?= $escaper->escapeHtml($card['list_price']) ?></s> <?php endif ?><?= $escaper->escapeHtml($card['price']) ?></span></a></li><?php endforeach ?></ul><?php else: ?><ul role="list" class="recapi-blank" aria-hidden="true"><?= str_repeat("<li><span><i></i><b>\u{a0}</b><b>\u{a0}</b></span></li>", 4) ?></ul><?php endif ?></div>
+</div>
+<?= $secureRenderer->renderTag('style', [], $css, false) ?>

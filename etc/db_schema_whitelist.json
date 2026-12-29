@@ -1,0 +1,19 @@
+{
+    "recapi_stock_state": {
+        "column": {
+            "product_id": true,
+            "salable": true,
+            "held": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "sales_order": {
+        "column": {
+            "recapi_device": true,
+            "recapi_sent_at": true,
+            "recapi_line_ids": true
+        }
+    }
+}
