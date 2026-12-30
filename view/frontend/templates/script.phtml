@@ -1,0 +1,26 @@
+<?php
+/**
+ * @var \Recapi\Recommendations\Block\Script $block
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
+ */
+$page = $block->getPage();
+if ($page === null) {
+    return;
+}
+// The page's values, one import and one call: recapi serves the code that
+// runs (sdk/js/src/magento.js), so a fix of the row, consent or the events
+// reaches the store within a day, with nothing to install again.
+$script = <<<'JS'
+const page = RECAPI_PAGE;
+const { magentoPage } = await import(page.sdk);
+await magentoPage(page);
+JS;
+// Cookiebot's automatic blocking holds back page scripts its scan links to
+// storage, inline ones too, and the merchant cannot mark a tag we print. With
+// Cookie Restriction Mode the script waits for the visitor's answer itself;
+// without it, it stores at once, so Cookiebot's hold stays.
+// (OneTrust's blocking matches a script's address: this tag has none.)
+$attributes = ['type' => 'module'] + ($page['cookieRestriction'] ? ['data-cookieconsent' => 'ignore'] : []);
+// JSON_HEX_TAG: no value can close the <script> element.
+$json = json_encode($page, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+echo $secureRenderer->renderTag('script', $attributes, str_replace('RECAPI_PAGE', $json, $script), false);
